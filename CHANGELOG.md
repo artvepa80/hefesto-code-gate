@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The hosted MCP tool that returns local install commands is named `get_install_instructions` (it does not install anything). Review case 5 expects the pinned venv command `hefesto-ai>=4.20.4,<5` and Python 3.11+.
 - One default listing prompt is written for ChatGPT without a local repository. Negative review cases now state why the plugin should not act and the expected refusal or safe fallback; the third case is a request to scan a GitHub repository URL on the hosted analyzer.
 
-## [1.0.2]
+## [1.0.2] - 2026-12-14
 
 ### Added
 
@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Cursor marketplace logos point at `assets/logo.png`. The plugin package no longer includes `logo.svg`; the vector file stays at repo-root `assets/logo.svg`.
 - README requirements and skill `compatibility` lines now say Python 3.11+. On Python 3.10, `hefesto-ai>=4.20.4,<5` still installs 4.20.x because 4.21.0 declares `Requires-Python: >=3.11`. Python 3.10 reached end-of-life in October 2026. The CLI floor stays `4.20.4`.
 - The manifests CI job runs the full unit test suite (`python3 -m unittest discover -s tests`).
+- CI pins Claude Code 2.1.330 (was 2.1.308) for `claude plugin validate --strict` on the plugin and on the marketplace root, still on Node.js 22.
 
 ## [1.0.1] - 2026-11-05
 
