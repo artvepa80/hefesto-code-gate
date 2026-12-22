@@ -44,7 +44,8 @@
     "mcp": {
       "name": "hefesto-core",
       "type": "streamable-http",
-      "url": "https://hefestoai.narapallc.com/api/mcp-core"
+      "url": "https://hefestoai.narapallc.com/api/mcp-core",
+      "readme_notice": "In ChatGPT and Codex, this package also connects to a hosted analyzer at `https://hefestoai.narapallc.com/api/mcp-core`. Its `analyze` tool sends the files you share to Narapa's server (up to 20 files, 100 KB each, 256 KB total), runs the same open-source engine on them in a temporary directory and deletes them when the request ends; see the [privacy policy](https://hefestoai.narapallc.com/privacy). Its `get_install_instructions` tool only returns local install commands. For a whole repository, run the CLI locally."
     },
     "review": {
       "commerce": false,

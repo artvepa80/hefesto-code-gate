@@ -9,7 +9,8 @@ Usage:
   python3 scripts/gen_manifests.py --resolve-pins      # network: resolve action tags to commits
   python3 scripts/gen_manifests.py --sync-references   # network: copy engine docs at the CLI floor
   python3 scripts/gen_manifests.py --codex-zip dist/x.zip  # build the OpenAI upload ZIP
-                                                          # (plugin.json, injected mcp.json, skills, assets)
+                                                          # (plugin.json, injected mcp.json and README
+                                                          # notice, skills, assets)
 
 Rules checked: skill name == folder name and matches the Agent Skills pattern,
 description 1..1024 chars written as a single-line YAML scalar, metadata.version
@@ -106,6 +107,24 @@ def mcp_manifest(src: dict) -> dict:
             }
         },
     }
+
+
+ZIP_README_ANCHOR = re.compile(r"(?m)^- The skills install .*\n")
+
+
+def zip_readme(text: str, src: dict) -> str:
+    """Return the README.md written into the OpenAI ZIP. When the package
+    references the hosted analyzer, its notice goes right after the line that
+    says the skills run analysis locally. The plugin folder's README, which
+    the Claude directory shows, is left unchanged.
+    """
+    mcp = src["plugin"].get("mcp")
+    if not mcp:
+        return text
+    m = ZIP_README_ANCHOR.search(text)
+    if not m:
+        raise ValueError("plugin README has no '- The skills install' line for the hosted-analyzer notice")
+    return text[: m.end()] + "- " + mcp["readme_notice"] + "\n" + text[m.end():]
 
 
 def build(src: dict) -> dict[str, str]:
@@ -231,9 +250,27 @@ def _check_mcp_and_review(src: dict) -> list[str]:
         errs.append("mcp must not store an auth field; no-auth is the schema default and is set in the portal")
     if not _https_ok(p.get("terms_of_service_url") or ""):
         errs.append("terms_of_service_url must be HTTPS and at most 1024 characters")
+    errs += _check_readme_notice(src)
     if not review:
         return errs + ["review is required when mcp is set"]
     return errs + _check_mcp_kept_out_of_plugin(ROOT / p["dir"]) + _check_review_cases(review)
+
+
+def _check_readme_notice(src: dict) -> list[str]:
+    """The OpenAI ZIP README must disclose the hosted analyzer, name its URL and
+    link the privacy policy, and the plugin README must keep the line the
+    notice is inserted after."""
+    p = src["plugin"]
+    note = p["mcp"].get("readme_notice") or ""
+    if not note.strip():
+        return ["mcp.readme_notice is required: the OpenAI ZIP README must disclose the hosted analyzer"]
+    errs = ["mcp.readme_notice must be a single line"] if "\n" in note else []
+    for value, label in ((p["mcp"].get("url"), "mcp.url"), (p.get("privacy_policy_url"), "privacy_policy_url")):
+        if value and value not in note:
+            errs.append(f"mcp.readme_notice must mention {label} ({value})")
+    if not ZIP_README_ANCHOR.search((ROOT / p["dir"] / "README.md").read_text()):
+        errs.append("plugin README has no '- The skills install' line for the hosted-analyzer notice")
+    return errs
 
 
 def _check_mcp_kept_out_of_plugin(pdir: Path) -> list[str]:
@@ -366,8 +403,9 @@ def codex_zip(src: dict, out: Path) -> None:
     """ZIP of the plugin folder for the OpenAI upload, without the Claude/Cursor-only
     `disable-model-invocation` key (Codex reads agents/openai.yaml instead).
 
-    mcp.json is injected here and is not kept in the plugin folder, so the
-    Claude directory scan does not list a remote server.
+    mcp.json and the README's hosted-analyzer notice are injected here and are
+    not kept in the plugin folder, so the Claude directory scan does not list
+    a remote server.
     """
     pdir = ROOT / src["plugin"]["dir"]
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -375,9 +413,12 @@ def codex_zip(src: dict, out: Path) -> None:
         for f in sorted(pdir.rglob("*")):
             if not f.is_file() or f.name == "mcp.json":
                 continue
-            info = zipfile.ZipInfo(f.relative_to(pdir).as_posix(), date_time=(2026, 1, 1, 0, 0, 0))
+            rel = f.relative_to(pdir).as_posix()
+            info = zipfile.ZipInfo(rel, date_time=(2026, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             data = f.read_bytes()
+            if rel == "README.md":
+                data = zip_readme(data.decode(), src).encode()
             if f.name == "SKILL.md":
                 text = data.decode()
                 m = re.match(r"^---\n(.*?\n)---\n", text, re.S)

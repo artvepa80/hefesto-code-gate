@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - The OpenAI package ZIP includes a remote `mcp.json` entry for `https://hefestoai.narapallc.com/api/mcp-core` (tools: `analyze`, `get_install_instructions`), a terms-of-service listing URL, and five positive plus three negative review cases. `mcp.json` is injected at ZIP build time and is not kept in the plugin folder. The listing name stays Hefesto Code Gate.
+- The OpenAI package ZIP's `README.md` gets a line about the hosted analyzer: what `analyze` sends, the size limits, that files are deleted when the request ends, and a link to the privacy policy. The README in the plugin folder, which the Claude directory shows, does not change. `gen_manifests.py --check` fails if the notice is missing or stops naming the server URL or the privacy policy.
 
 ### Changed
 
