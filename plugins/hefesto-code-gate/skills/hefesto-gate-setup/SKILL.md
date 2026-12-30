@@ -6,7 +6,7 @@ license: MIT
 compatibility: Requires python3 >= 3.11, git, and network access to pypi.org.
 metadata:
   author: Narapa LLC
-  version: "1.0.2"
+  version: "1.1.0"
 ---
 # Hefesto Gate Setup
 

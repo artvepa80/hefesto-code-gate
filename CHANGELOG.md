@@ -7,15 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-29
+
 ### Added
 
 - The OpenAI package ZIP includes a remote `mcp.json` entry for `https://hefestoai.narapallc.com/api/mcp-core` (tools: `analyze`, `get_install_instructions`), a terms-of-service listing URL, and five positive plus three negative review cases. `mcp.json` is injected at ZIP build time and is not kept in the plugin folder. The listing name stays Hefesto Code Gate.
 - The OpenAI package ZIP's `README.md` gets a line about the hosted analyzer: what `analyze` sends, the size limits, that files are deleted when the request ends, and a link to the privacy policy. The README in the plugin folder, which the Claude directory shows, does not change. `gen_manifests.py --check` fails if the notice is missing or stops naming the server URL or the privacy policy.
+- `gen_manifests.py --check` validates the hosted-server and review inputs in `hefesto-plugin.source.json`: a `streamable-http` server with an HTTPS URL and no stored auth field, an HTTPS terms URL, and exactly five positive and three negative review cases with every required field filled. It also fails if the plugin folder holds an `mcp.json` or if `.claude-plugin/plugin.json` references a remote server.
+- Unit tests validate the injected `mcp.json` against the Agent Plugins 1.0.0 MCP schema, vendored in `tests/fixtures/mcp.schema.json`.
 
 ### Changed
 
 - The hosted MCP tool that returns local install commands is named `get_install_instructions` (it does not install anything). Review case 5 expects the pinned venv command `hefesto-ai>=4.20.4,<5` and Python 3.11+.
 - One default listing prompt is written for ChatGPT without a local repository. Negative review cases now state why the plugin should not act and the expected refusal or safe fallback; the third case is a request to scan a GitHub repository URL on the hosted analyzer.
+- The OpenAI listing's long description says that in ChatGPT and Codex the plugin also connects to the hosted analyzer, gives its limits, and says to run the CLI locally for a whole repository.
+- The plugin README line on local analysis now names the skills: they install the CLI, run analysis locally and do not upload your code.
 
 ## [1.0.2] - 2026-12-14
 
@@ -60,7 +66,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Public-content audit: path rules for worklogs, handoffs and landing page source folders, generic checks for references to non-public repositories or pull requests, and unit tests.
 - README: install steps for Claude Code, Codex and Cursor, telemetry notice and known issues; plugin README includes the install line for each platform.
 
-[Unreleased]: https://github.com/artvepa80/hefesto-code-gate/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/artvepa80/hefesto-code-gate/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/artvepa80/hefesto-code-gate/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/artvepa80/hefesto-code-gate/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/artvepa80/hefesto-code-gate/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/artvepa80/hefesto-code-gate/releases/tag/v1.0.0
